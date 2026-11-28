@@ -10,9 +10,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(SOURCES
     shs_lib_APIids.h)
 
-add_library(SHS_APIids ${SOURCES})
-add_library(shs::APIids ALIAS SHS_APIids)
+add_library(SHS_APIids INTERFACE)
+add_library(shs::lib::APIids ALIAS SHS_APIids)
 
 target_include_directories(SHS_APIids
-    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+    INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}
 )

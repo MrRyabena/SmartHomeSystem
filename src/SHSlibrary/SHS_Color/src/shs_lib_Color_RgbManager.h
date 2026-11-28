@@ -6,42 +6,46 @@
 #include <shs_Process.h>
 
 #include "shs_lib_Color_RGBV8888.h"
-#include "shs_lib_Color_RgbDriverInterface.h"
+#include "shs_lib_Color_RgbController.h"
+#include "shs_lib_Color_RgbManagerLayerInterface.h"
+#include "shs_lib_Color_BrightSmoothFilter.h"
 
 
-namespace shs
+namespace shs::lib::Color
 {
-    namespace lib
-    {
-        namespace Color
-        {
-            class RgbFilter;
-            class RgbEffect;
-
-            class RgbManager;
-        }
-    }
+    class RgbManager;
 }
 
 
-class shs::lib::Color::RgbManager : public shs::Process
+class shs::lib::Color::RgbManager : public shs::Process, public shs::lib::Color::RgbController
 {
 public:
-    RgbManager(std::unique_ptr<RgbDriverInterface> driver);
+    using layer_id_t = uint16_t;
 
-    void start() override;
+    RgbManager(std::shared_ptr<RgbController> controller);
+
+    void setup() override;
+
+    void setColor(const RGB888 color) override;
+    RGB888 getColor() const override;
+    void setBrightness(const uint8_t brightness) override;
+    uint8_t getBrightness() const override;
+
+    void start() override { m_active = true; setup(); }
     void tick() override;
-    void stop() override;
+    void stop() override { m_active = false; }
 
-    
+    [[nodiscard]] virtual layer_id_t addLayer(std::shared_ptr<RgbManagerLayerInterface> layer) { m_layers.push_back(std::move(layer)); return m_layers.size() - 1; }
+    [[nodiscard]] virtual std::shared_ptr<RgbManagerLayerInterface> getLayer(const layer_id_t id) { if (id < m_layers.size()) return m_layers[id]; return nullptr; }
+    [[nodiscard]] virtual std::shared_ptr<RgbManagerLayerInterface> getTopLayer(bool create = true);
+    virtual layer_id_t popLayer() { if (!m_layers.empty()) m_layers.pop_back();  return m_layers.size(); }
+    virtual void removeLayer(const layer_id_t id) { if (id < m_layers.size()) m_layers.erase(m_layers.begin() + id); }
+    virtual void clearLayers() { m_layers.clear(); }
 
-    void pushEffect(std::unique_ptr<RgbEffect> effect) { m_effects.push_back(std::move(effect)); }
-    void popEffect() { if (!m_effects.empty()) m_effects.pop_back(); }
-    void clearEffects() { m_effects.clear(); }
 
 protected:
-    std::vector<std::unique_ptr<RgbEffect>> m_effects;
+    std::vector<std::shared_ptr<RgbManagerLayerInterface>> m_layers;
 
-    std::unique_ptr<RgbDriverInterface> m_driver;
-    RGBV8888 m_color;
+    std::shared_ptr<RgbController> m_controller;
+    bool m_active;
 };

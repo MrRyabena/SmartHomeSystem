@@ -22,14 +22,9 @@ namespace shs
 class shs::ProgramTimer : public shs::ProgramTime
 {
 public:
-    /**
-     * @brief Timer resolution options.
-     * @note Default resolution is milliseconds.
-     */
-    enum class Resolution : uint8_t { MICROSECONDS, MILLISECONDS, SECONDS };
 
 #ifdef SHS_SF_UNUSE_STL
-    static constexpr auto MAX_TIMEOUT = UINT64_MAX;
+    static constexpr auto MAX_TIMEOUT = UINT32_MAX;
 #else
     static constexpr auto MAX_TIMEOUT = std::numeric_limits<shs::t::shs_time_t>::max();
 #endif
@@ -39,16 +34,9 @@ public:
      * @param timeout Timeout value.
      * @param resolution Timer resolution. Default is milliseconds.
      */
-    explicit ProgramTimer(const shs::t::shs_time_t timeout, const Resolution resolution = Resolution::MILLISECONDS)
-        : m_timeout(timeout), m_resolution(resolution)
+    explicit ProgramTimer(const shs::t::shs_time_t timeout)
+        : m_timeout(timeout)
     {}
-
-    explicit ProgramTimer(const ProgramTimer& other) = default;
-    ProgramTimer& operator=(const ProgramTimer& other) = default;
-    explicit ProgramTimer(ProgramTimer&& other) noexcept = default;
-    ProgramTimer& operator=(ProgramTimer&& other) noexcept = default;
-
-    ~ProgramTimer() = default;
 
     /**
      * @brief Checks if the timer has expired. If expired, the timer is automatically reset.
@@ -92,7 +80,6 @@ public:
 
 private:
     shs::t::shs_time_t m_timeout;
-    Resolution m_resolution;
 
     /**
      * @brief Checks if the timer has expired based on the current resolution.
@@ -101,14 +88,6 @@ private:
      */
     bool m_check() const
     {
-        switch (m_resolution)
-        {
-            case Resolution::MICROSECONDS: return microseconds() >= m_timeout; break;
-            case Resolution::MILLISECONDS: return milliseconds() >= m_timeout; break;
-            case Resolution::SECONDS:      return seconds() >= m_timeout; break;
-            default: return false;
-        }
-
-        return false;
+        return milliseconds() >= m_timeout;
     }
 };

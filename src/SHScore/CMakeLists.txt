@@ -1,7 +1,7 @@
 
 cmake_minimum_required(VERSION 3.27)
 
-project(SHScore VERSION 2.4.2 LANGUAGES CXX C)
+project(SHScore VERSION 2.5.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
@@ -42,6 +42,8 @@ set(SOURCES
     shs_DTPpacket.h
     shs_DTPstreamBus.h
     shs_EventTracker.h
+    shs_HighResolutionProgramTime.h
+    shs_HighResolutionProgramTimer.h
     shs_ID.h
     shs_IP.h
     shs_Load.h
@@ -107,6 +109,7 @@ else()
 endif()
 
 add_library(SHScore ${SOURCES})
+add_library(shs::Core ALIAS SHScore)
 
 target_include_directories(SHScore
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}

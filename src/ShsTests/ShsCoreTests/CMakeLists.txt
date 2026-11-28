@@ -18,6 +18,10 @@ add_subdirectory(../../SHScore SHScore)
 add_executable(ShsCoreTests
     ShsCoreTestsMain.cpp
     ShsDtpBusTests.cpp
+    ShsProgramTimeTests.cpp
+    ShsProgramTimerTests.cpp
+    ShsHighResolutionProgramTimeTests.cpp
+    ShsHighResolutionProgramTimerTests.cpp
 )
 
 target_link_libraries(ShsCoreTests PRIVATE

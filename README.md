@@ -445,6 +445,7 @@ Need to update documentation and examples.
   - `shs::ByteCollector`, `shs::ByteCollectorReadIterator`: Added the templated `get<>` helper.
 - **Changes:**
   - Corrected `shs::ProgramTimer::MAX_TIMEOUT` handling and made time types compatible with AVR.
+  - Redesign `shs::ProgramTime` and `shs::ProgramTimer` into ProgramTime(r) and HighResolutionProgramTime(r), add tests.
   - Improved DTP debug output.
   - Fixed Qt TCP socket connection-state handling.
   - Updated version and package metadata.
@@ -472,6 +473,11 @@ No changes.
 - **Changes:**
   - Added a PlatformIO hardware test for `SHS_Color` and `RgbManager`.
   - Added a CMake build test for the SHS libraries.
+  - Add:
+    - `ShsProgramTimeTest`
+    - `ShsProgramTimerTest`
+    - `ShsHighResolutionProgramTimeTest`
+    - `ShsHighResolutionProgramTimerTest`
 
 ### Build / docs / misc
 
@@ -479,6 +485,7 @@ No changes.
 - Added a GitHub Actions workflow for building SHS libraries.
 - Added documentation for SHScore compile definitions.
 - Enabled compiler warnings for `SHS_Color` and added the `SHS_SF_UNUSE_SHS_SETTINGS` build option.
+- Unify SHScore and libraries build, link and compilation
 
 ### Developer notes
 
